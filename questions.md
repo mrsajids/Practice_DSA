@@ -1,38 +1,42 @@
 # Frontend DSA Interview Questions - Complete Guide
 
 > Save this file as `frontend-interview-questions.md`
-
+❌not solved 
+✅solved 
+⏳pending 
+⏳+✅ half solved
 ---
-
 ## ⭐ TOP 15 MUST-KNOW (Asked in 80% Interviews)
 
-### 1. Reverse a String
+### 1. Reverse a String ✅✅
 - **Input:** `"hello"`
 - **Output:** `"olleh"`
 
-### 2. Check if String is Palindrome
+### 2. Check if String is Palindrome ✅✅
 - **Input:** `"racecar"`
 - **Output:** `true`
 
-### 3. FizzBuzz
+### 3. FizzBuzz ✅✅
 - Print numbers 1 to 100
-- For multiples of 3: print "Fizz"
-- For multiples of 5: print "Buzz"
-- For multiples of both: print "FizzBuzz"
+- If the number is divisible by 3, print "Fizz" instead of the number.
+- If the number is divisible by 5, print "Buzz" instead of the number.
+- If the number is divisible by both 3 and 5, print "FizzBuzz" instead of the number.
+- If the number is not divisible by 3 or 5, just print the number itself.
 
-### 4. Find Largest Number in Array
+### 4. Find Largest Number in Array ✅✅
 - **Input:** `[3, 7, 2, 9, 1]`
 - **Output:** `9`
 
-### 5. Remove Duplicates from Array
+### 5. Remove Duplicates from Array ✅⏳
 - **Input:** `[1, 2, 2, 3, 3, 4]`
 - **Output:** `[1, 2, 3, 4]`
 
-### 6. Two Sum
+### 6. Two Sum ✅⏳
+You need to find two different numbers in the array that add up to the target. Then, return their indices.
 - **Input:** `arr = [2, 7, 11, 15], target = 9`
 - **Output:** `[0, 1]` (indices of numbers that add to target)
 
-### 7. Count Vowels in String
+### 7. Count Vowels in String ✅
 - **Input:** `"hello world"`
 - **Output:** `3`
 
