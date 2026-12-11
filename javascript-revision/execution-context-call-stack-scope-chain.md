@@ -12,6 +12,7 @@ Click a topic to jump to its explanation.
 6. [What is Scope Chain?](#6-what-is-scope-chain)
 7. [Lexical Scope](#7-lexical-scope)
 8. [Interview Key Points](#8-interview-key-points)
+9. [Doubt](#9-Doubt)
 
 ---
 
@@ -427,5 +428,13 @@ The `inner()` function can access the `name` variable because it is defined insi
 - Lexical Scope → Determined by where code is written.
 
 ---
+## 9. Doubt
+**Q: If JavaScript executes code line by line, why doesn't it give an error when we call a function before declaring it?**
+
+**Ans:** Because of **Hoisting**. JavaScript moves function declarations into memory during the creation phase before executing the code. Therefore, we can call a function before its declaration.
+
+**Q: Does hoisting work with arrow functions?**
+
+**Ans:** No, we cannot call arrow functions before initialization because they are stored in `let` or `const` variables, which remain in the Temporal Dead Zone (TDZ).
 
 **Next Topic:** JavaScript Closures, Lexical Environment & Garbage Collection.
