@@ -1,363 +1,33 @@
-# JavaScript – Execution Context, Call Stack & Scope Chain
+# JavaScript – Closures, Lexical Environment & Garbage Collection
 
 ## Topic Summary
 
-Click a topic to jump to its explanation.
-
-1. [What is Execution Context?](#1-what-is-execution-context)
-2. [Types of Execution Context](#2-types-of-execution-context)
-3. [Phases of Execution Context](#3-phases-of-execution-context)
-4. [What is Call Stack?](#4-what-is-call-stack)
-5. [What is Scope?](#5-what-is-scope)
-6. [What is Scope Chain?](#6-what-is-scope-chain)
-7. [Lexical Scope](#7-lexical-scope)
-8. [Interview Key Points](#8-interview-key-points)
-9. [Doubt](#9-Doubt)
+1. [Lexical Environment](#1-lexical-environment)
+2. [Closure](#2-closure)
+3. [Practical Use Cases](#3-practical-use-cases)
+4. [Closure with Loops](#4-closure-with-loops)
+5. [Advantages & Disadvantages](#5-advantages--disadvantages)
+6. [Garbage Collection](#6-garbage-collection)
+7. [Memory Leaks](#7-memory-leaks)
+8. [Interview Questions](#8-interview-questions)
 
 ---
 
-## 1. What is Execution Context?
+## 1. Lexical Environment
 
-An **Execution Context** is an environment where JavaScript code is evaluated and executed.
+A **Lexical Environment** stores variables and functions and maintains a reference to its outer environment.
 
-In simple words, it manages:
-- Variables
-- Functions
-- Scope
-- The value of `this`
-- Code execution
-
-### Example
+**Example:**
 
 ```javascript
-var name = "John";
-
-function greet() {
-  var message = "Hello";
-  console.log(message);
-}
-
-greet();
-```
-
-**Explanation:**
-
-JavaScript creates execution contexts to execute the code.
-
-1. Global Execution Context is created.
-2. The `greet()` function is called.
-3. A new Function Execution Context is created.
-4. Function code executes.
-5. Function execution context is removed after completion.
-
----
-
-## 2. Types of Execution Context
-
-JavaScript has three commonly described types of execution context.
-
-### 1. Global Execution Context (GEC)
-
-- Created when JavaScript starts executing a script.
-- There is one global execution context per script execution environment.
-- Creates the global environment.
-- In a browser's classic script, the global `this` refers to `window`.
-
-```javascript
-var a = 10;
-
-function test() {
-  console.log("Hello");
-}
-```
-
-### 2. Function Execution Context (FEC)
-
-- Created whenever a function is called.
-- Each function call gets its own execution context.
-- Contains its local variables and parameters.
-
-```javascript
-function test() {
-  var x = 10;
-  console.log(x);
-}
-
-test();
-test();
-```
-
-Each call creates a new function execution context.
-
-### 3. Eval Execution Context
-
-- Created when code is executed using `eval()`.
-- It has special scoping behavior depending on how `eval()` is invoked.
-- Generally, avoid using `eval()` in application code.
-
----
-
-## 3. Phases of Execution Context
-
-Every execution context has two important phases.
-
-### 1. Creation Phase
-
-During this phase, JavaScript prepares the execution environment.
-
-It:
-- Creates variable bindings.
-- Processes function declarations.
-- Sets up lexical environments.
-- Determines the `this` binding.
-
-Example:
-
-```javascript
-console.log(a);
-
-var a = 10;
-
-function greet() {
-  console.log("Hello");
-}
-```
-
-During the creation phase:
-- `a` is initialized with `undefined`.
-- `greet` is available as a function.
-
-### 2. Execution Phase
-
-During this phase, JavaScript executes code line by line.
-
-Example:
-
-```javascript
-var a = 10;
-
-function greet() {
-  console.log("Hello");
-}
-
-greet();
-```
-
-Execution:
-1. `a` gets the value `10`.
-2. `greet()` is called.
-3. Function body executes.
-4. `"Hello"` is printed.
-
----
-
-## 4. What is Call Stack?
-
-The **Call Stack** is a JavaScript mechanism that keeps track of function execution.
-
-It follows the **LIFO (Last In, First Out)** principle.
-
-The last function added to the stack is the first one removed.
-
-### Example
-
-```javascript
-function first() {
-  console.log("First");
-
-  second();
-}
-
-function second() {
-  console.log("Second");
-
-  third();
-}
-
-function third() {
-  console.log("Third");
-}
-
-first();
-```
-
-**Output:**
-
-```text
-First
-Second
-Third
-```
-
-### How Call Stack Works
-
-1. Global execution context is created.
-2. `first()` is pushed onto the stack.
-3. `second()` is pushed onto the stack.
-4. `third()` is pushed onto the stack.
-5. `third()` completes and is removed.
-6. `second()` completes and is removed.
-7. `first()` completes and is removed.
-
-### Call Stack Visualization
-
-```text
-       |          |
-       |  third() |  ← Top
-       |----------|
-       | second() |
-       |----------|
-       | first()  |
-       |----------|
-       |  Global  |
-       |__________|
-```
-
-### What is Stack Overflow?
-
-Stack Overflow occurs when too many function calls are added to the call stack, usually because of infinite recursion.
-
-```javascript
-function test() {
-  test();
-}
-
-test();
-```
-
-**Output:**
-
-```text
-RangeError: Maximum call stack size exceeded
-```
-
----
-
-## 5. What is Scope?
-
-Scope determines where variables and functions can be accessed in JavaScript.
-
-### Types of Scope
-
-#### 1. Global Scope
-
-Variables declared outside functions and blocks can generally be accessed throughout their accessible script environment.
-
-```javascript
-var name = "John";
-
-function greet() {
-  console.log(name);
-}
-
-greet(); // John
-```
-
-#### 2. Function Scope
-
-Variables declared with `var` inside a function are accessible throughout that function.
-
-```javascript
-function test() {
-  var age = 25;
-
-  console.log(age); // 25
-}
-
-test();
-
-console.log(age); // ReferenceError
-```
-
-#### 3. Block Scope
-
-Variables declared using `let` and `const` inside a block are accessible only within that block.
-
-```javascript
-if (true) {
-  let x = 10;
-  const y = 20;
-
-  console.log(x, y); // 10 20
-}
-
-console.log(x); // ReferenceError
-```
-
----
-
-## 6. What is Scope Chain?
-
-The **Scope Chain** is the mechanism JavaScript uses to find variables.
-
-When JavaScript cannot find a variable in the current scope, it searches in the outer scope.
-
-It continues searching until it finds the variable or reaches the global scope.
-
-### Example
-
-```javascript
-var a = 10;
+let name = "John";
 
 function outer() {
-  var b = 20;
-
-  function inner() {
-    var c = 30;
-
-    console.log(a);
-    console.log(b);
-    console.log(c);
-  }
-
-  inner();
-}
-
-outer();
-```
-
-**Output:**
-
-```text
-10
-20
-30
-```
-
-**Explanation:**
-
-- `c` is found in the inner function scope.
-- `b` is found in the outer function scope.
-- `a` is found in the global scope.
-
-### Scope Chain Visualization
-
-```text
-Inner Function Scope
-        |
-        v
-Outer Function Scope
-        |
-        v
-Global Scope
-```
-
-JavaScript searches from the current scope outward.
-
----
-
-## 7. Lexical Scope
-
-Lexical scope means that variable accessibility is determined by where functions and blocks are written in the source code.
-
-### Example
-
-```javascript
-function outer() {
-  var name = "John";
+  let age = 25;
 
   function inner() {
     console.log(name);
+    console.log(age);
   }
 
   inner();
@@ -367,74 +37,274 @@ outer();
 ```
 
 **Output:**
-
 ```text
 John
+25
 ```
 
-**Explanation:**
+**Remember:**
+- Inner functions can access outer function variables.
+- JavaScript searches variables through the Scope Chain.
 
-The `inner()` function can access the `name` variable because it is defined inside the `outer()` function.
+## 2. Closure
 
-### Important: Lexical Scope and Scope Chain
+A **Closure** is when a function remembers and accesses variables from its outer scope, even after the outer function finishes execution.
 
-- Lexical scope determines where a function can access variables based on its definition location.
-- Scope chain is how JavaScript searches for those variables.
+**Example:**
 
----
+```javascript
+function outer() {
+  let count = 0;
 
-## 8. Interview Key Points
+  return function inner() {
+    count++;
+    console.log(count);
+  };
+}
 
-| Concept | Remember |
-|---|---|
-| Execution Context | Environment where JavaScript code executes |
-| GEC | Global Execution Context |
-| FEC | Function Execution Context |
-| Creation Phase | Sets up variable and function bindings |
-| Execution Phase | Executes code |
-| Call Stack | Tracks function execution |
-| LIFO | Last In, First Out |
-| Stack Overflow | Call stack exceeds its limit |
-| Scope | Determines variable accessibility |
-| Scope Chain | Searches variables in outer scopes |
-| Lexical Scope | Scope determined by code's definition location |
+const counter = outer();
 
-### Important Interview Questions
+counter(); // 1
+counter(); // 2
+counter(); // 3
+```
 
-1. What is Execution Context in JavaScript?
-2. What are the different types of Execution Context?
-3. What happens during the creation and execution phases?
-4. What is the Call Stack?
-5. What is LIFO?
-6. What is Stack Overflow?
-7. What is the difference between Global Scope, Function Scope and Block Scope?
-8. What is Scope Chain?
-9. What is Lexical Scope?
-10. What happens when JavaScript cannot find a variable in the current scope?
+**Why?** The returned function retains access to the same `count` variable.
+
+### Important: Separate Closures
+
+```javascript
+const account1 = outer();
+const account2 = outer();
+
+account1(); // 1
+account1(); // 2
+account2(); // 1
+```
+
+- Every `outer()` call creates a new `count`.
+- Repeated calls to the stored function update its existing `count`.
+- Copying a function reference shares the same closure.
+
+```javascript
+const a = outer();
+const b = a;
+
+a(); // 1
+b(); // 2
+```
+
+## 3. Practical Use Cases
+
+### 1. Data Privacy
+
+```javascript
+function createAccount() {
+  let balance = 1000;
+
+  return {
+    deposit(amount) {
+      balance += amount;
+    },
+    getBalance() {
+      return balance;
+    }
+  };
+}
+
+const account = createAccount();
+
+account.deposit(500);
+console.log(account.getBalance()); // 1500
+console.log(account.balance);      // undefined
+```
+
+### 2. Counter
+
+```javascript
+function createCounter() {
+  let count = 0;
+
+  return () => ++count;
+}
+
+const increment = createCounter();
+
+console.log(increment()); // 1
+console.log(increment()); // 2
+```
+
+### 3. Function Factory
+
+```javascript
+function multiply(x) {
+  return y => x * y;
+}
+
+const double = multiply(2);
+const triple = multiply(3);
+
+console.log(double(5)); // 10
+console.log(triple(5)); // 15
+```
+
+### 4. Event Handlers
+
+```javascript
+function attachHandler(message) {
+  document.getElementById("btn").addEventListener("click", () => {
+    console.log(message);
+  });
+}
+
+attachHandler("Button clicked!");
+```
+
+The callback remembers `message`.
+
+## 4. Closure with Loops
+
+### Using var
+
+```javascript
+for (var i = 1; i <= 3; i++) {
+  setTimeout(() => console.log(i), 1000);
+}
+```
+
+**Output:**
+```text
+4
+4
+4
+```
+
+**Why?** All callbacks share the same `i` variable.
+
+### Using let
+
+```javascript
+for (let i = 1; i <= 3; i++) {
+  setTimeout(() => console.log(i), 1000);
+}
+```
+
+**Output:**
+```text
+1
+2
+3
+```
+
+**Why?** `let` creates a separate binding for each iteration.
+
+### Using Closure with var (IIFE)
+
+```javascript
+for (var i = 1; i <= 3; i++) {
+  (function(j) {
+    setTimeout(() => console.log(j), 1000);
+  })(i);
+}
+```
+
+**Output:**
+```text
+1
+2
+3
+```
+
+Each IIFE invocation creates its own `j`.
+
+## 5. Advantages & Disadvantages
+
+**Advantages:**
+- Data privacy.
+- Maintains state.
+- Function factories.
+- Useful in callbacks and event handlers.
+
+**Disadvantages:**
+- Can retain memory unnecessarily.
+- Can contribute to memory leaks.
+- Nested closures can be difficult to debug.
+
+## 6. Garbage Collection
+
+**Garbage Collection** is JavaScript's automatic process of reclaiming memory occupied by unreachable objects.
+
+### Mark-and-Sweep
+
+1. **Mark:** Identify reachable objects starting from GC roots.
+2. **Sweep:** Reclaim memory occupied by unreachable objects.
+
+```text
+GC Roots
+   |
+Object A
+   |
+Object B
+
+Object C → Unreachable → Can be collected
+```
+
+**Remember:** Unreachable objects become eligible for garbage collection. The engine decides when to collect them.
+
+## 7. Memory Leaks
+
+A **Memory Leak** occurs when memory that is no longer needed remains reachable.
+
+**Common Causes:**
+
+1. Unnecessary global variables.
+2. Forgotten event listeners.
+3. Unnecessary closures retaining references.
+4. Unremoved timers.
+
+**Example:**
+
+```javascript
+const timer = setInterval(() => {
+  console.log("Running");
+}, 1000);
+
+// Cleanup
+clearInterval(timer);
+```
+
+**Prevention:**
+- Remove unused event listeners.
+- Clear intervals and timers.
+- Avoid unnecessary global variables.
+- Clean up resources when React components unmount.
+
+## 8. Interview Questions
+
+1. What is a Closure?
+2. What is a Lexical Environment?
+3. What is the Scope Chain?
+4. How do closures work?
+5. What are practical use cases of closures?
+6. How do closures provide data privacy?
+7. Why does `var` produce `4, 4, 4` with `setTimeout`?
+8. How can you fix the loop closure problem?
+9. What is Garbage Collection?
+10. What is Mark-and-Sweep?
+11. What is a Memory Leak?
 
 ---
 
 ## Quick Revision
 
-- Execution Context → Environment where code executes.
-- GEC → Created for global script execution.
-- FEC → Created whenever a function is called.
-- Creation Phase → Prepares the execution environment.
-- Execution Phase → Executes statements.
-- Call Stack → Manages function execution.
-- LIFO → Last In, First Out.
-- Scope → Determines variable accessibility.
-- Scope Chain → Searches variables from inner to outer scope.
-- Lexical Scope → Determined by where code is written.
+| Concept | Key Point |
+|---|---|
+| Lexical Environment | Stores variables and outer references |
+| Closure | Remembers outer scope variables(inner fn access outer fn var) |
+| IIFE | Immediately Invoked Function Expression |
+| Function Factory | Creates customized functions |
+| Garbage Collection | Automatic memory management |
+| Mark-and-Sweep | Reclaims unreachable memory |
+| Memory Leak | Unnecessary reachable memory |
 
----
-## 9. Doubt
-**Q: If JavaScript executes code line by line, why doesn't it give an error when we call a function before declaring it?**
-
-**Ans:** Because of **Hoisting**. JavaScript moves function declarations into memory during the creation phase before executing the code. Therefore, we can call a function before its declaration.
-
-**Q: Does hoisting work with arrow functions?**
-
-**Ans:** No, we cannot call arrow functions before initialization because they are stored in `let` or `const` variables, which remain in the Temporal Dead Zone (TDZ).
-
-**Next Topic:** JavaScript Closures, Lexical Environment & Garbage Collection.
+**Next Topic:** JavaScript – Data Types, Type Coercion & Type Conversion.
