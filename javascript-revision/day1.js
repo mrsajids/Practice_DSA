@@ -10,30 +10,49 @@
 
 // test();
 // console.log(a);
-// ====================================================================
+// ===========================================================================
 
-function outer() {
-  let count = 0;
+// function outer() {
+//   let count = 0;
 
-  function inner() {
-    count++;
-    console.log(count);
+//   function inner() {
+//     count++;
+//     console.log(count);
+//   }
+
+//   return inner;
+// }
+
+// // const counter = outer();
+
+// // counter(); 
+// // counter(); 
+// // counter(); 
+
+// // const counter1 = outer();
+// // const counter2 = outer();
+
+// outer();//1
+// outer();//2
+// outer();//1
+// outer();//3
+// outer();//2
+
+// ===========================================================
+// Difference between arrow function and normal function
+// const user = {
+//   name:'Sam',
+//   greet(){
+//     console.log(this.name);
+    
+//   }
+// }
+
+const user = {
+  name:'Sam',
+  greet:()=>{
+    console.log(this.name);
+    
   }
-
-  return inner;
 }
-
-// const counter = outer();
-
-// counter(); 
-// counter(); 
-// counter(); 
-
-// const counter1 = outer();
-// const counter2 = outer();
-
-outer();//1
-outer();//2
-outer();//1
-outer();//3
-outer();//2
+user.greet()
