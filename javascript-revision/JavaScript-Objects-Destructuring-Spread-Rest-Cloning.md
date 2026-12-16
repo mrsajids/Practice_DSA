@@ -156,6 +156,68 @@ console.log(original.address.city); // Pune
 - `structuredClone()` supports deep cloning of many JavaScript values.
 - JSON cloning has limitations with functions, `undefined`, dates and other values.
 
+## **5. Shallow vs Deep Cloning**
+
+**Shallow copy:** Nested objects remain shared.
+
+**Ways to create a shallow copy:**
+
+1. Spread operator (`...`)
+2. `Object.assign()`
+
+```
+const original = {
+  name: "Alex",
+  address: { city: "Pune" }
+};
+
+// Way 1: Spread operator
+const copy1 = { ...original };
+
+// Way 2: Object.assign()
+const copy2 = Object.assign({}, original);
+
+copy1.address.city = "Mumbai";
+
+console.log(original.address.city); // Mumbai
+```
+
+**Deep copy:** Nested objects are independently copied.
+
+**Ways to create a deep copy:**
+
+1. `structuredClone()`
+2. `JSON.parse(JSON.stringify())`
+3. Lodash `_.cloneDeep()`
+
+```
+const original = {
+  name: "Alex",
+  address: { city: "Pune" }
+};
+
+// Way 1: structuredClone()
+const copy1 = structuredClone(original);
+
+// Way 2: JSON methods
+const copy2 = JSON.parse(JSON.stringify(original));
+
+// Way 3: Lodash
+const copy3 = _.cloneDeep(original);
+
+copy1.address.city = "Mumbai";
+
+console.log(original.address.city); // Pune
+```
+
+**Remember:**
+
+- Spread (`...`) creates a shallow copy.
+- `Object.assign()` creates a shallow copy.
+- `structuredClone()` supports deep cloning of many JavaScript values.
+- JSON cloning has limitations with functions, `undefined`, dates and circular references.
+- Lodash `_.cloneDeep()` is a third-party deep cloning utility.
+
 # 6. Interview Questions
 
 1. What is object destructuring?
