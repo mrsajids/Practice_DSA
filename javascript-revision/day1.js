@@ -48,11 +48,11 @@
 //   }
 // }
 
-const user = {
-  name:'Sam',
-  greet:()=>{
-    console.log(this.name);
+// const user = {
+//   name:'Sam',
+//   greet:()=>{
+//     console.log(this.name);
     
-  }
-}
-user.greet()
+//   }
+// }
+// user.greet()
