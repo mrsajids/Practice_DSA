@@ -1,0 +1,644 @@
+# JavaScript – Topic 13: Event Loop, Call Stack, Microtasks & Macrotasks
+
+## 📌 Topic Navigation
+
+1. [JavaScript Runtime](#1-javascript-runtime)
+2. [Call Stack](#2-call-stack)
+3. [Web APIs](#3-web-apis)
+4. [Callback Queue](#4-callback-queue)
+5. [Event Loop](#5-event-loop)
+6. [Microtasks vs Macrotasks](#6-microtasks-vs-macrotasks)
+7. [Execution Priority](#7-execution-priority)
+8. [setTimeout() vs Promise](#8-settimeout-vs-promise)
+9. [Common Interview Concepts](#9-common-interview-concepts)
+10. [Important Interview Questions](#10-important-interview-questions)
+11. [Output-Based Practice](#11-output-based-practice)
+
+---
+
+## 1. JavaScript Runtime
+
+JavaScript is single-threaded, meaning it executes one piece of JavaScript code at a time on its main thread.
+
+The JavaScript runtime coordinates execution using:
+
+- Call Stack
+- Web APIs (in browsers)
+- Callback Queues
+- Event Loop
+- JavaScript Engine
+
+**Basic execution flow:**
+
+```text
+       JavaScript Code
+              |
+              v
+         Call Stack
+              |
+       +------+------+
+       |             |
+       v             v
+   Web APIs       Synchronous
+       |             |
+       v             |
+  Callback Queues    |
+       |             |
+       +------+------+
+              |
+              v
+          Event Loop
+              |
+              v
+         Call Stack
+```
+
+## 2. Call Stack
+
+The Call Stack manages function execution using the LIFO principle.
+
+LIFO = Last In, First Out.
+
+```js
+function first() {
+  second();
+  console.log("First");
+}
+
+function second() {
+  console.log("Second");
+}
+
+first();
+
+// Output:
+// Second
+// First
+```
+
+**How it works:**
+
+1. `first()` enters the stack.
+2. `second()` enters the stack.
+3. `second()` executes and is removed.
+4. `first()` continues and executes.
+5. `first()` is removed.
+
+**Important:** JavaScript executes synchronous code directly through the Call Stack.
+
+### Stack Overflow
+
+When function calls keep adding to the Call Stack without stopping, a stack overflow occurs.
+
+```js
+function test() {
+  test();
+}
+
+test();
+
+// Output:
+// RangeError: Maximum call stack size exceeded
+```
+
+## 3. Web APIs
+
+Web APIs are browser-provided capabilities that handle operations outside the JavaScript engine's Call Stack.
+
+Examples:
+
+- setTimeout()
+- setInterval()
+- DOM events
+- fetch()
+- XMLHttpRequest
+
+Example:
+
+```js
+console.log("Start");
+
+setTimeout(() => {
+  console.log("Timer");
+}, 1000);
+
+console.log("End");
+
+// Output:
+// Start
+// End
+// Timer
+```
+
+**How it works:**
+
+1. `console.log("Start")` executes.
+2. `setTimeout()` registers a timer with the browser.
+3. JavaScript continues executing.
+4. `console.log("End")` executes.
+5. After the timer expires, its callback becomes eligible for the task queue.
+6. The Event Loop schedules it when the Call Stack is empty.
+
+Note: A timer specifies a minimum delay, not an exact execution time.
+
+## 4. Callback Queue
+
+Callback queues hold callbacks waiting to be executed.
+
+There are two important categories:
+
+**1. Microtask Queue**
+- Promise `.then()`
+- Promise `.catch()`
+- Promise `.finally()`
+- `queueMicrotask()`
+- MutationObserver callbacks in browsers
+
+**2. Task Queue (Macrotask Queue)**
+- setTimeout()
+- setInterval()
+- DOM events
+- MessageChannel messages
+
+These queues are used by the Event Loop to schedule JavaScript execution.
+
+## 5. Event Loop
+
+The Event Loop coordinates the Call Stack and callback queues.
+
+Its main responsibility is to schedule queued callbacks when JavaScript is ready to execute them.
+
+**Basic process:**
+
+1. Execute synchronous code.
+2. When the Call Stack becomes empty, process pending microtasks.
+3. Continue processing microtasks until the microtask queue is empty.
+4. The browser may perform rendering at an appropriate point.
+5. Select the next eligible task and execute it.
+6. Repeat the process.
+
+**Important:** Microtasks are processed before the next task is selected.
+
+## 6. Microtasks vs Macrotasks
+
+This is a very important interview concept.
+
+| Microtasks | Macrotasks (Tasks) |
+|---|---|
+| Higher scheduling priority | Lower scheduling priority |
+| Promise callbacks | setTimeout callbacks |
+| queueMicrotask() | setInterval callbacks |
+| MutationObserver | DOM event callbacks |
+| Processed after current task | Selected as subsequent tasks |
+
+Example:
+
+```js
+console.log("Start");
+
+setTimeout(() => {
+  console.log("Timeout");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("Promise");
+});
+
+console.log("End");
+
+// Output:
+// Start
+// End
+// Promise
+// Timeout
+```
+
+**Why?**
+
+- Start and End execute synchronously.
+- Promise callback enters the Microtask Queue.
+- Timer callback enters the Task Queue.
+- Microtasks are processed before the next task.
+
+## 7. Execution Priority
+
+Remember this execution order for browser JavaScript:
+
+1. Synchronous code.
+2. Microtasks.
+3. Next eligible task (macrotask).
+4. Microtasks generated by that task.
+5. Browser rendering at appropriate opportunities.
+
+Example:
+
+```js
+console.log("1");
+
+setTimeout(() => {
+  console.log("2");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("3");
+});
+
+queueMicrotask(() => {
+  console.log("4");
+});
+
+console.log("5");
+
+// Output:
+// 1
+// 5
+// 3
+// 4
+// 2
+```
+
+**Important:** Microtasks are processed in FIFO order (First In, First Out).
+
+If a microtask creates another microtask, that new microtask is also processed before the next task.
+
+## 8. setTimeout() vs Promise
+
+This is a common output-based interview question.
+
+```js
+console.log("A");
+
+setTimeout(() => {
+  console.log("B");
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("C");
+});
+
+console.log("D");
+
+// Output:
+// A
+// D
+// C
+// B
+```
+
+**Reason:**
+
+| Execution | Code | Queue |
+|---|---|---|
+| 1 | console.log("A") | Call Stack |
+| 2 | setTimeout() | Task Queue (after timer expires) |
+| 3 | Promise.then() | Microtask Queue |
+| 4 | console.log("D") | Call Stack |
+| 5 | Promise callback | Microtask Queue |
+| 6 | Timer callback | Task Queue |
+
+Remember:
+
+**Promise callbacks generally execute before setTimeout callbacks when both are scheduled during the same synchronous task.**
+
+## 9. Common Interview Concepts
+
+### A. Nested setTimeout and Promise
+
+```js
+console.log("Start");
+
+setTimeout(() => {
+  console.log("Timeout");
+
+  Promise.resolve().then(() => {
+    console.log("Inside Promise");
+  });
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("Promise");
+});
+
+console.log("End");
+
+// Output:
+// Start
+// End
+// Promise
+// Timeout
+// Inside Promise
+```
+
+Why?
+
+The Promise microtask executes before the timer task. When the timer callback executes, it schedules another microtask, which runs after the timer callback finishes.
+
+### B. Microtask inside Microtask
+
+```js
+Promise.resolve().then(() => {
+  console.log("A");
+
+  Promise.resolve().then(() => {
+    console.log("B");
+  });
+});
+
+Promise.resolve().then(() => {
+  console.log("C");
+});
+
+// Output:
+// A
+// C
+// B
+```
+
+Why?
+
+- First microtask prints A and schedules B.
+- Second microtask prints C.
+- Newly scheduled B executes afterward.
+
+### C. Async/Await and Event Loop
+
+```js
+async function test() {
+  console.log("A");
+
+  await Promise.resolve();
+
+  console.log("B");
+}
+
+console.log("Start");
+
+test();
+
+console.log("End");
+
+// Output:
+// Start
+// A
+// End
+// B
+```
+
+Why?
+
+`await` suspends the async function and schedules its continuation as a microtask.
+
+### D. Infinite Microtask Problem
+
+If microtasks continuously schedule more microtasks, the browser may not get an opportunity to process another task or render the page.
+
+This can cause UI responsiveness problems.
+
+---
+
+## 10. Important Interview Questions
+
+**Q1. What is the Event Loop?**
+
+The Event Loop coordinates the Call Stack and task queues, scheduling callbacks for execution when the stack is available.
+
+**Q2. Is JavaScript single-threaded?**
+
+JavaScript execution on the main thread is single-threaded, although browser and runtime environments can perform other work concurrently.
+
+**Q3. What is the Call Stack?**
+
+A LIFO data structure that manages function execution.
+
+**Q4. What are Web APIs?**
+
+Browser-provided capabilities such as timers, DOM events and networking.
+
+**Q5. What is the Microtask Queue?**
+
+A queue containing high-priority callbacks such as Promise handlers.
+
+**Q6. What is the Macrotask Queue?**
+
+A task queue containing callbacks such as timers and DOM events.
+
+**Q7. Which executes first: Promise or setTimeout?**
+
+When both are scheduled during the same synchronous task, the Promise callback executes first because microtasks are processed before the next task.
+
+**Q8. Does setTimeout(fn, 0) execute immediately?**
+
+No. It schedules a task that becomes eligible after the timer delay.
+
+**Q9. What happens if a Promise creates another Promise callback?**
+
+The newly scheduled microtask is processed during the same microtask checkpoint, after previously queued microtasks.
+
+**Q10. Can microtasks block rendering?**
+
+Yes. The browser processes the microtask queue until it is empty, so continuously scheduling microtasks can delay rendering.
+
+**Q11. What is the difference between Call Stack and Callback Queue?**
+
+The Call Stack executes functions, while callback queues hold callbacks waiting to be scheduled.
+
+**Q12. Does await block JavaScript execution?**
+
+No. It suspends the current async function, allowing other JavaScript work to continue.
+
+**Q13. What is FIFO?**
+
+First In, First Out. The first queued callback is processed first.
+
+**Q14. Can JavaScript handle asynchronous operations despite being single-threaded?**
+
+Yes. The runtime handles asynchronous work and the Event Loop coordinates callback execution.
+
+---
+
+## 11. Output-Based Practice
+
+Predict the output without executing the code.
+
+### Q1. Basic Event Loop
+
+```js
+console.log("A");
+
+setTimeout(() => console.log("B"), 0);
+
+console.log("C");
+```
+
+### Q2. Promise vs setTimeout
+
+```js
+console.log(1);
+
+setTimeout(() => console.log(2), 0);
+
+Promise.resolve().then(() => console.log(3));
+
+console.log(4);
+```
+
+### Q3. Multiple Microtasks
+
+```js
+Promise.resolve().then(() => console.log("A"));
+
+Promise.resolve().then(() => console.log("B"));
+
+Promise.resolve().then(() => console.log("C"));
+```
+
+### Q4. Nested Microtasks
+
+```js
+Promise.resolve().then(() => {
+  console.log(1);
+
+  Promise.resolve().then(() => {
+    console.log(2);
+  });
+});
+
+Promise.resolve().then(() => {
+  console.log(3);
+});
+```
+
+### Q5. Timer with Promise
+
+```js
+setTimeout(() => {
+  console.log("A");
+
+  Promise.resolve().then(() => {
+    console.log("B");
+  });
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("C");
+});
+
+console.log("D");
+```
+
+### Q6. Async/Await
+
+```js
+async function test() {
+  console.log(1);
+
+  await null;
+
+  console.log(2);
+}
+
+console.log(3);
+
+test();
+
+console.log(4);
+```
+
+### Q7. Multiple Timers
+
+```js
+setTimeout(() => console.log("A"), 0);
+
+setTimeout(() => console.log("B"), 0);
+
+Promise.resolve().then(() => console.log("C"));
+
+console.log("D");
+```
+
+### Q8. Mixed Execution
+
+```js
+console.log("Start");
+
+setTimeout(() => {
+  console.log("Timeout 1");
+
+  Promise.resolve().then(() => {
+    console.log("Promise inside Timeout");
+  });
+}, 0);
+
+Promise.resolve().then(() => {
+  console.log("Promise 1");
+
+  setTimeout(() => {
+    console.log("Timeout inside Promise");
+  }, 0);
+});
+
+console.log("End");
+```
+
+### Q9. Microtask Priority
+
+```js
+console.log("A");
+
+queueMicrotask(() => {
+  console.log("B");
+
+  queueMicrotask(() => {
+    console.log("C");
+  });
+});
+
+Promise.resolve().then(() => {
+  console.log("D");
+});
+
+console.log("E");
+```
+
+### Q10. Interview-Level Question
+
+```js
+async function first() {
+  console.log("1");
+
+  await second();
+
+  console.log("2");
+}
+
+async function second() {
+  console.log("3");
+}
+
+console.log("4");
+
+first();
+
+Promise.resolve().then(() => {
+  console.log("5");
+});
+
+console.log("6");
+```
+
+---
+
+## Revision Target
+
+Make sure you can confidently explain:
+
+- Call Stack and LIFO.
+- Web APIs.
+- Event Loop.
+- Microtask Queue vs Task Queue.
+- Promise vs setTimeout execution order.
+- Nested microtasks.
+- async/await execution order.
+- Why JavaScript is single-threaded but supports asynchronous operations.
+
+**Interview tip:** Never memorize output patterns. Trace the Call Stack and queues step by step. That is how you solve even complex Event Loop questions.
