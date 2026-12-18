@@ -88,29 +88,64 @@
 // console.log(Object.getPrototypeOf(emp1) === Employee.prototype);
 //=================================================================
 
-class Person {
-    constructor(name) {
-        this.name = name
-    } 
-    introduce() {
-        return "Hi, I am Sajeed"
-    }
-}
+// class Person {
+//     constructor(name) {
+//         this.name = name
+//     } 
+//     introduce() {
+//         return "Hi, I am Sajeed"
+//     }
+// }
 
-class Employee extends Person {
-    constructor(name, role) {
-        super(name)
-        this.role=role
-    }
-    getRole() {
-        return this.role
-    }
-}
+// class Employee extends Person {
+//     constructor(name, role) {
+//         super(name)
+//         this.role=role
+//     }
+//     getRole() {
+//         return this.role
+//     }
+// }
 
-const emp1 = new Employee("Sajeed", "Frontend Developer");
+// const emp1 = new Employee("Sajeed", "Frontend Developer");
 
-console.log(emp1.introduce());
-console.log(emp1.getRole());
+// console.log(emp1.introduce());
+// console.log(emp1.getRole());
 
-console.log(emp1 instanceof Employee); // true
-console.log(emp1 instanceof Person);   // true
+// console.log(emp1 instanceof Employee); // true
+// console.log(emp1 instanceof Person);   // true
+
+// =====================================================================
+// Promises and methods
+// Create a Promise that resolves with "Success" after 2 seconds.
+// const p1 = new Promise((resolve) => {
+//     setTimeout(() => {
+//         resolve('success')
+//     }, 2000);
+// })
+// // p1.then(result => console.log(result))
+
+
+// // // Create a Promise that rejects with an error message after 2 seconds.
+// const p2 = new Promise((resolve, rej) => {
+//     setTimeout(() => {
+//         rej('failed')
+//     }, 2000);
+// })
+// // p2.then(result => console.log(result)).catch(err => console.log(err))
+
+// //Create a delay(ms) function using Promises.
+// // function delay(ms) {
+// //     return new Promise((res, rej) => {
+// //     setTimeout(() => {
+// //         res('failed')
+// //     }, ms);
+// // })
+// // }
+// // console.log(delay(200));/
+
+// //Execute multiple Promises and get the results of all, including failures, using Promise.allSettled().
+
+// const result = Promise.allSettled([p1, p2]);
+
+// result.then((data) => console.log(data));
