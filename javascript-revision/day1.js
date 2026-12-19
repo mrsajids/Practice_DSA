@@ -149,3 +149,28 @@
 // const result = Promise.allSettled([p1, p2]);
 
 // result.then((data) => console.log(data));
+
+// ================================================================================================
+// Task: Create a search input that logs the user's search text only after they stop typing for 1 second.
+// function debounce(delay) {
+//     let id;
+//     return function (text) {
+//         clearTimeout(id);
+//         id = setTimeout(() => {
+//             console.log(text);
+//         }, delay);
+//     }
+// }
+
+// // Create debounced function
+// const search =  debounce(700);
+
+// // Call multiple times
+// search("j");
+// search("ja");
+// search("jav");
+// search("java");
+// search("javascr");
+// search("javascript");
+
+// ===============================================================================
