@@ -173,4 +173,28 @@
 // search("javascr");
 // search("javascript");
 
-// ===============================================================================
+// =======================================================================================
+// Task: Create a throttle function that executes a callback at most once every 1 second.
+function throttle(delay = 1000) {
+    let lastCall = 0;
+    return function (text) {
+        const now = Date.now();
+        // 5000 - 3000 > 1000
+        if (now - lastCall >= delay) {
+            lastCall = now;
+            console.log(text);
+        }
+    }
+}
+
+const scroll = throttle();
+
+// Test every 200ms
+let i = 0;
+const interval = setInterval(() => {
+    scroll(i++);
+
+    if (i === 20) {
+        clearInterval(interval);
+    }
+}, 200);
